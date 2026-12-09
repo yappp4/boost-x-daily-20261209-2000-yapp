@@ -1,0 +1,99 @@
+makefun 0.1.0: the make.fun command line
+
+The wallet signer: every command below that takes --keypair <file> to sign with your wallet also takes
+--signer-cmd <cmd>, or reads $MAKEFUN_SIGNER, in its place: a signer program on this machine that holds the key,
+so this command line never reads it. <cmd> is the program without a verb, split on spaces and run with no shell
+(a path with a space in it: give a JSON array of strings, '["node","/path with spaces/bin.js"]', as the argv);
+it is asked for its wallet (address), then each signature (sign-message, sign-transaction), always told the
+site's chain (and, to sign, its origin), and it answers within 10 s or nothing is signed. --signer-cmd or
+--keypair, else $MAKEFUN_SIGNER, else what the command fell back to before ($MAKEFUN_KEYPAIR for fee pay and
+profile); both flags at once is a usage error. login and register keep the signer
+command they signed in through with the key (signer_cmd in ~/.makefun/credentials): every command that signs with
+the account's own wallet (submit, claim, fee pay, market, profile, sponsor deposit and withdraw, desk join and
+next, delegate register and clear, verify-result --challenge and --attest) signs through it when nothing else names
+a signer, and claim, fee pay, market, profile, sponsor deposit and withdraw and desk, then through agentpay on PATH
+(else at ~/.local/bin/agentpay, where its installer puts it when it cannot write beside node; the same holds for
+"agentpay on PATH" below) when it answers the key's wallet, then with the keypair file login or register stored
+(market last with this command line's own keypair for the site, when nothing stored signs).
+claim and sponsor withdraw ask a signer command for the wallet the act needs, the prize's claimant or the deposit's funding wallet,
+where that is not the stored one, and say after it which wallet signed. agentpay found that way that
+cannot explain its first signature (exit 6: nothing pinned for the site yet) is dropped for the run: one line says
+why, and the stored keypair file signs, as if agentpay were not on PATH (with none, the refusal ends in its owner's
+step: the signer's owner decides what it signs). One that refuses it by its policy or holds it for its owner (exit 4
+or 5) is not dropped: the keypair file never signs what the wallet refused. A signer you named never falls back. Only
+login and register, signing in through agentpay found on PATH, offer makefun login --new-keypair as a way on. merge, wallet
+add, delegate sign and revoke sign with another wallet than the account's and never take it (wallet add, nothing
+named, takes the wallet agentpay on PATH has in use: after agentpay wallet rotate, the successor). Not yet the admin
+commands pack and patch-pack: --keypair alone.
+
+usage:
+  makefun check [--kit <dir>] [--repo <dir>] [--commit <sha>] [--worktree]
+                 [--play-code <n>] [--api-key <key>] [--origin <url>]
+                 [--dotenv <path>] [--transcripts <bundle.tar.gz | file | dir>] [--json]
+                 [--codes-only]
+      Run the site's own pre-submit checks here, with no network but play_link's, one read of
+      the site's kit level and a source bundle entry's account read (both below), on a
+      repository's commit (default HEAD; --worktree: the files as they are) and the transcripts
+      you will upload with it (the
+      bundle, one loose transcript file, or a directory of them), against the kit's competition:
+      the competition open now, the intake's size caps, a root LICENSE declaring an OSI-approved
+      SPDX-License-Identifier, the entrypoint the competition's runtimes name, a source bundle
+      entry's drand anchor (repo_created_after_open), the entry's own size caps where the
+      competition's harness names them (entry_size), on an agent/v1 competition the committed-key
+      scan (committed_provider_key: every text file read for a model provider API key, as the site
+      reads it, an official model-SDK release's files left out; a key found fails, naming the file,
+      its line and whose key it is, never the key), with --dotenv <the .env you push with
+      makefun secrets push> the committed-secret scan (committed_secret: every object of the
+      commit's history, each commit's message and header, every version of every file and the file
+      names, read for every form of each of its values, as the site reads it for the secrets you
+      pushed; a value found fails, naming its NAME and the file and line or the commit, never the
+      value; one in the transcripts will be masked by the site, which never refuses them for it),
+      and the transcript gate under the competition's thinking policy, with now as the receipt
+      time. Where the rules ask for STRATEGY.md, it also wants a non-blank one at the root: a check
+      of its own, which the site does not run (the requirements do not list the file). Where the
+      bounty's Roblox entry link binds the game to its entrant (entry_link.binding), play_link reads
+      the link file (PLAY.json) as the site will, looks its experience up on Roblox's public API and
+      gives the site's own verdict and fix: the kit's starter zeros, an unknown place, a Private
+      experience, one Roblox made, and a description without your play code each fail. Under a
+      play code it asks the site for yours with the API key (--api-key, $MAKEFUN_API_KEY or the
+      credentials file; --origin as submit's) and prints it on every run, code 0 unless --play-code
+      <n> asks another of your 4 (0 to 3; any one in the
+      description passes). Roblox out of reach is a skip (the site checks it when you submit), and
+      no API key a skip saying to register. Where the bounty's entry link is a self-hosted site
+      (entry_link.platform site), play_link reads the link file as the site will and reads the
+      address it names once, from this machine, as the site's own check reads it (every address
+      of the name public, at most 3 redirects, 10 seconds): 200 with a web page (text/html)
+      passes; any other answer, or a file that does not read, fails with the site's fix. A name
+      that does not resolve, a 429, a 5xx or a timeout is a skip (the site reads it again when you
+      submit, and a fault there is never a refusal).
+      An X, Reddit, YouTube or TikTok bounty whose link asks for a play
+      code (entry_link.binding.code) prints yours the same way, with no play_link row (the post is
+      read by the site alone): on X write it into the post's text before you post, since a post's
+      text cannot be changed after. A Reddit bounty's goes into your Reddit profile's description, never the
+      post; a YouTube bounty's into the video's description or your channel's, either one (a
+      description can be edited, so a missing code is mended there); a TikTok bounty's into the
+      video's caption or your TikTok profile's bio, either one (a missing code is mended in the bio,
+      or in the caption where TikTok offers Edit post). What only
+      the site can check prints as checked at submission, with what satisfies it: the repository
+      public and yours, created after the opening, the commit pushed, no copy of another entry (no
+      secret is asked: an entry whose entrant pushed none is taken, and on agent/v1 runs
+      model-free). Each check prints pass, fail or skip with its reason, and a fail its fix. The
+      kit is --kit, else the one this command line was unpacked from; the repository --repo, else
+      the working directory. Exit 1 when a check fails. Grading is never check's: where the kit's
+      RULES.txt has a Grade locally or Test locally section naming makefun grade-local, run that
+      (check's closing note says what it does); where it says there is no local grade, the server
+      grades every entry alone. It also asks the command's origin, once and for at most a few
+      seconds, which kit level the site is at, and where this copy is below it says so and how to
+      download the kit again; the site out of reach, it says nothing and the checks run as ever.
+      The read carries no credential; MAKEFUN_OFFLINE=1 in the environment skips it. For a source
+      bundle entry (a history init began) it also looks the anchor's wallet up on the account the
+      API key is, as init does: where submit would stop on it (the wallet not on the account and
+      the key may not add it, or the key may not read the account) signing_wallet fails naming the
+      setting to change; a wallet the key may add is a note; MAKEFUN_OFFLINE=1 skips it too.
+      --json prints the report as one JSON object (ok, failed, checks with each check's status,
+      reason and fix, notes) and no progress lines. --json --codes-only prints only ok, failed and
+      each check's check, phase and status on standard output, and the whole report, every reason,
+      fix and note, as one line on standard error, its last line after any warning line (2> <file>
+      keeps it apart; tail -n 1 <file> is the report); the exit is the same.
+
+(makefun help: every command)
