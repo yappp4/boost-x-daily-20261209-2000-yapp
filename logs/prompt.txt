@@ -1,1 +1,0 @@
-Kamu worker build untuk entry make.fun bounty boost-x-daily-20261209-2000 (akun @yapp-yapp). Bangun entry dari NOL di direktori BARU ~/workspace/makefun/boost-x-daily-20261209-2000-yapp. JANGAN submit — tugasmu hanya build + bundle + kit check, lalu lapor.
